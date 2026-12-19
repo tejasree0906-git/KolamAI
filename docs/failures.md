@@ -1,4 +1,4 @@
-# Kolam AI: failures.md update (updated 15 Nov 2026, 21:18 IST)
+# Kolam AI: failures.md update (updated 19 Dec 2026, 12:22 IST)
 
 HOW TO USE: In `docs/failures.md`, REPLACE rows 13 to 19 with the rows below, then ADD rows 20 to 27. Rows 1 to 12 stay as they are (not changed here).
 Only real obstructions are listed: what went wrong, the proof, the fix, the result.
@@ -37,3 +37,51 @@ Only real obstructions are listed: what went wrong, the proof, the fix, the resu
 | 25 | Log reading | I read k11's detail block as k10's | `run_all` prints a picture's detail lines BEFORE its `kNN.png OK` line | Read the block that comes before the label | Lesson: check which line a block belongs to |
 | 26 | `dot_diag.py` | Prints "Limits: area 150..4000" (old) | The limits are hard-coded in `dot_diag.py` and were not updated | Not fixed yet (low priority). The detector itself is `detect_dots.py`, MIN_DOT = 100 | OPEN |
 | 27 | Whole project | The 25 pictures are both test set and tuning set | Dot area, spur 15, speck 50 and glue 5 were chosen on the same 25 pictures | Each choice came from a measurement. The honest statement goes in the report | 100% is not a fair estimate for new pictures |
+
+## Rows 28 to 30 | Photo tests (19 Dec 2026, 12:05 IST)
+
+Original live inputs: 0/10 completed (data/unseen/results.csv). The separate inverted retry does not replace U05. Local regression on 48b4849: 25/25 matched and completed (results/run_all_teju_morning.csv).
+
+| # | Picture and stage | What went wrong | Cause (and proof) | Fix | Result |
+| --- | --- | --- | --- | --- | --- |
+| 28 | U01 to U07, U09 and U10, graph (Lock 1) | Nine loose-line stops, no GIF | Odd-degree node detected. Blur is unproven. Inverse thresholding selects dark regions, so the floor may become foreground | Tried reversing brightness on U05 only, see row 30. Compare masks before changing code | OPEN. Nine originals stopped |
+| 29 | U08, dot detection | No dots detected, 9 expected | Zero candidates accepted before graph building. Which filter rejected the dots is unknown | Inspect the mask and component statistics at 500 px width | OPEN. No GIF |
+| 30 | U05 inverted, dots and skeleton | Only centre marked, 1/21. Centre loop absent from skeleton | Screenshot shows one red circle and a missing loop. Small dots below the 100 px² cutoff and a ring mistaken for a dot are hypotheses | cv2.bitwise_not on a copy allowed tracing. Measure areas and inspect centre labels before removal. No code change | OPEN. GIF rated 8/10 by Teju, partial recovery only |
+
+## Rows 31 to 34 | Follow-up to rows 28 to 30 (19 Dec 2026, 12:22 IST)
+
+| # | Picture and stage | What went wrong | Cause (and proof) | Fix | Result |
+| --- | --- | --- | --- | --- | --- |
+| 31 | U05, dot filtering | Ring counted as a dot | Ring 509 px², centre dot 58 px². Original minimum 100 | Trial area 40 to 150 exclusive, roundness above 0.7 | 20/21 with 5x5 blur |
+| 32 | U05, fourth-row middle dot | Dot merged with curve | Component 15,038 px² at 5x5 vs 65 at 3x3 | Trial 3x3 blur | 21/21 visually verified on U05 only |
+| 33 | U05, graph | Centre loop missing from replay | Segment 24 skipped with zero ends, loop present in skeleton but absent from path JSON | Test isolated cycles separately | OPEN. Two closed strands still omit a loop |
+| 34 | U01 to U10, photo settings | U05 settings failed to generalise | Eight stops. U10 generated a GIF with 17/24 dots | Keep trial isolated and measure each stage before another change | OPEN. 2/10 GIFs, 0/10 fully correct |
+
+### [UNSEEN-10] Photo experiment | 19 Dec 2026, 12:22 IST
+
+Teju tested all ten on 19 Dec. The 18 Dec test mentioned in an earlier handoff did not happen. These web images were new to the project at baseline. Their capture conditions are unverified. The 25 tuning images passed locally and k01 to k13 passed live. Those sets overlap.
+
+| ID | Expected dots | Live original | Experimental dots | Experimental outcome |
+| --- | ---: | --- | ---: | --- |
+| U01 | 25 | Loose end | 4 | Loose end |
+| U02 | 9 | Loose end | 0 | No dots |
+| U03 | 13 | Loose end | 2 | Loose end |
+| U04 | 24 | Loose end | 0 | No dots |
+| U05 | 21 | Loose end | 21 | GIF, 2 closed strands, centre loop missing |
+| U06 | 21 | Loose end | 6 | Loose end |
+| U07 | 7 | Loose end | 0 | No dots |
+| U08 | 9 | No dots | 3 | Loose end |
+| U09 | 16 | Loose end | 0 | No dots |
+| U10 | 24 | Loose end | 17 | GIF, 3 closed strands, 7 dots missing |
+
+U04 counts 24 white dots, with the coloured centre separate. Original live run: 9 loose-end stops, 1 no-dot stop, 0 GIFs. Experimental local run: 4 loose-end stops, 4 no-dot stops, 2 GIFs, 1 exact dot count, 0 fully correct replays. Loose end means an odd-degree graph node. It does not establish blur.
+
+**U05 diagnostic.** Inversion alone produced a GIF rated 8/10 by Teju but marked the 509 px² ring instead of the 58 px² centre dot. With 5x5 blur, small candidates measured 45–98 px², below the original strict minimum of 100. One was background noise. The fourth-row middle dot touched the curve in the binary mask, forming a 15,038 px² component. The experimental filters gave 20 dots with 5x5 blur, 19 without smoothing and 21 with 3x3 blur. The separated dot measured 65 px². All 21 positions were checked visually.
+
+**Batch settings.** Invert, resize to 500 px wide, use 3x3 Gaussian blur and inverse Otsu thresholding, require 40 < area < 150, 0.6 < width/height < 1.5 and roundness > 0.7. Speed 40. Only isolated copies changed. Both locks stayed active. U05 was used for tuning, so this retry is exploratory.
+
+**Why closure was insufficient.** U05 retained its isolated centre ring in the skeleton. The graph builder skipped segment 24 with zero ends. Neither saved strand visits the ring. U10 closed three strands despite detecting only 17 of 24 dots. The checks validate the paths retained, not coverage of the original drawing.
+
+**Decision.** Defer Photo Mode. Keep the 25-picture pipeline unchanged. Future work: measure dot scale and lighting per image, test isolated-loop handling and evaluate fixed settings on fresh photos. Keep results separate.
+
+**Evidence.** D:\KolamAI\Evidence_19Dec2026 holds data/unseen/results.csv, the ten inputs, U05 diagnostics, morning reports and photo_test.py. To rerun, copy data/unseen back into the repository and run the archived script from the repo root. Batch results: D:\KolamAI\Evidence_19Dec2026\Experiments\All_10\summary.csv and results/. Single U05 check: D:\KolamAI\Evidence_19Dec2026\Experiments\U05_single.
