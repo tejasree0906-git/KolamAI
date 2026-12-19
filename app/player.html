@@ -1,0 +1,159 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<style>
+*{box-sizing:border-box}body{margin:0;color:#52152c;font:14px system-ui}
+.board{position:relative;background:#510f29;border-radius:21px;overflow:hidden}
+canvas{display:block;width:100%;height:clamp(285px,49vw,422px)}
+#label{position:absolute;top:15px;left:20px;color:#ffdb95;font:600 11px system-ui;letter-spacing:1.6px;text-transform:uppercase}
+section,.buttons,.speed{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.timeline{margin:15px 0 12px;font-variant-numeric:tabular-nums}
+input{accent-color:#861939;cursor:pointer;min-width:60px}
+#seek{flex:1}
+button{background:white;color:inherit;border:1px solid #e8d8cc;padding:10px 15px;min-height:43px;border-radius:24px;font:600 14px system-ui;cursor:pointer}
+button:hover,button[aria-pressed=true]{background:#faead6}
+button:disabled{opacity:.6;cursor:wait}
+#play,#save{background:#751733;color:white;border-color:#751733}
+#play{min-width:92px}
+#reset{width:44px;padding:8px;display:grid;place-items:center}
+.speed{margin-left:auto;font-weight:600}
+#rate{width:106px}
+#save{margin-left:auto}
+footer{display:flex;align-items:center;gap:12px;margin-top:14px;padding-top:14px;border-top:1px solid #efded5;color:#755d61}
+#status{flex:1;font-size:13px}
+@media(max-width:740px){.speed{margin:5px 0;width:100%}#rate{flex:1}.buttons{gap:5px}button{font-size:13px;padding:8px 11px}}
+</style>
+<div class="board"><canvas aria-label="Animated kolam drawing"></canvas><div id="label"></div></div>
+<section class="timeline"><input id="seek" type="range" min="0" aria-label="Drawing progress"><output></output></section>
+<div class="buttons">
+<button id="play">▶ Play</button>
+<button id="reset" aria-label="Replay from the beginning" title="Replay from the beginning"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a8 8 0 1 0 3-6L4 8M4 3v5h5"/></svg></button>
+<button id="back">− Step</button><button id="next">+ Step</button><button id="guide" aria-pressed="true">Guide</button>
+<label class="speed">Speed <input type="range" id="rate" min=".5" max="2" step=".25" value="1"><span id="readout">1×</span></label></div>
+<footer><span id="status" role="status">Your GIF uses this speed and guide setting.</span><button id="save">↓ Download GIF</button></footer>
+<script>
+const data=__DATA__, q=s=>document.querySelector(s), canvas=q("canvas"), seek=q("#seek"), play=q("#play");
+const total=data.strands.reduce((n,s)=>n+s.length,0), stops=[0];
+let offset=0;
+for(const s of data.strands){
+  const chunks=Math.max(1,Math.round(s.length/(data.width*.14)));
+  for(let i=1;i<=chunks;i++) stops.push(offset+Math.round(i*s.length/chunks));
+  offset+=s.length;
+}
+let pos=0,running=false,last=0,guide=true,raf=0;
+const rate=()=>+q("#rate").value;
+const duration=Math.max(7,Math.min(35,total/170));
+seek.max=total;
+
+// Both the display and GIF use the same path, guide, palette and moving tip.
+function draw(ctx,w,h,at,ghost){
+ ctx.save();
+ const bg=ctx.createRadialGradient(w*.5,h*.42,0,w*.5,h*.42,Math.max(w,h)*.67);
+ bg.addColorStop(0,"#902943");bg.addColorStop(1,"#440c24");
+ ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+ const k=Math.min(.90*w/data.width,.81*h/data.height);
+ ctx.translate((w-data.width*k)/2,(h-data.height*k)/2+h*.02);ctx.scale(k,k);
+ function dot(x,y,r,c){ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fillStyle=c;ctx.fill()}
+ function line(s,n,c){if(!n)return;ctx.beginPath();ctx.moveTo(...s[0]);for(let i=1;i<n;i++)ctx.lineTo(...s[i]);ctx.lineWidth=4;ctx.lineJoin=ctx.lineCap="round";ctx.strokeStyle=c;ctx.stroke()}
+ if(ghost)for(const s of data.strands)line(s,s.length,"#ffefd440");
+ for(const [x,y] of data.dots)dot(x,y,6,"#ffca74");
+ let left=Math.floor(at),tip=data.strands[0][0],current=1;
+ data.strands.forEach((s,i)=>{const n=Math.min(left,s.length);if(n>0){line(s,n,"#fffaf1");tip=s[n-1];current=i+1}left-=n});
+ dot(...tip,13,"#ffd07642");dot(...tip,6,"#ffce69");
+ ctx.restore();return current;
+}
+function paint(){
+ const w=canvas.clientWidth,h=canvas.clientHeight;if(!w)return;
+ const d=Math.min(devicePixelRatio,2);
+ canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);
+ const ctx=canvas.getContext("2d");ctx.scale(d,d);
+ const current=draw(ctx,w,h,pos,guide);
+ q("#label").textContent="Strand "+current+" / "+data.strands.length;
+ seek.value=pos;q("output").textContent=Math.round(100*pos/total)+"%";
+}
+function stop(){cancelAnimationFrame(raf);running=false;play.textContent=pos>=total?"↻ Replay":"▶ Play"}
+function tick(t){
+ if(!running)return;
+ pos=Math.min(total,pos+Math.min(t-last,100)*total*rate()/(duration*1000));
+ last=t;paint();if(pos>=total)stop();else raf=requestAnimationFrame(tick);
+}
+function start(){stop();if(pos>=total)pos=0;running=true;last=performance.now();play.textContent="Ⅱ Pause";raf=requestAnimationFrame(tick)}
+play.onclick=()=>running?stop():start();
+function jump(n){pos=n;stop();paint()}
+seek.oninput=()=>jump(+seek.value);
+q("#reset").onclick=()=>{jump(0);start()};
+q("#next").onclick=()=>jump(stops.find(v=>v>pos+0.01)??total);
+q("#back").onclick=()=>jump(stops.slice().reverse().find(v=>v<pos-0.01)??0);
+q("#guide").onclick=e=>{guide=!guide;e.currentTarget.setAttribute("aria-pressed",guide);paint()};
+q("#rate").oninput=()=>q("#readout").textContent=rate()+"×";
+new ResizeObserver(paint).observe(canvas);paint();
+
+// GIF89a, 256-colour palette. Clear before the 9-bit dictionary grows to 10 bits.
+function gifWriter(w,h){
+ const bytes=[], word=n=>bytes.push(n&255,n>>8), ascii=t=>{for(const c of t)bytes.push(c.charCodeAt(0))};
+ ascii("GIF89a");word(w);word(h);bytes.push(247,0,0);
+ const stops=[[68,12,36],[144,41,67],[255,250,241],[255,202,116]];
+ for(let i=0;i<256;i++){
+  const band=i<80?0:i<192?1:2,t=band===0?i/79:band===1?(i-80)/111:(i-192)/63;
+  for(let c=0;c<3;c++)bytes.push(Math.round(stops[band][c]*(1-t)+stops[band+1][c]*t))
+ }
+ bytes.push(33,255,11);ascii("NETSCAPE2.0");bytes.push(3,1,0,0,0);
+ const lut=new Uint8Array(32768);
+ for(let z=0;z<32768;z++){
+   const r=(z>>10)*8+4,g=(z>>5&31)*8+4,b=(z&31)*8+4;let best=1e9;
+   for(let j=0;j<256;j++){const i=13+j*3,delta=(r-bytes[i])**2+(g-bytes[i+1])**2+(b-bytes[i+2])**2;
+    if(delta<best){best=delta;lut[z]=j}}
+ }
+ // Keep the previous frame on screen and encode only the changed rectangle.
+ const previous=new Uint8Array(w*h);
+ let first=true;
+ function frame(rgba,delay){
+  let x0=w,y0=h,x1=-1,y1=-1;
+  for(let y=0,i=0;y<h;y++){
+   for(let x=0;x<w;x++,i++){
+    const p=i*4;
+    const value=lut[(rgba[p]>>3)<<10|(rgba[p+1]>>3)<<5|rgba[p+2]>>3];
+    if(previous[i]===value)continue;
+    previous[i]=value;
+    if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
+   }
+  }
+  if(first){x0=y0=0;x1=w-1;y1=h-1;first=false}
+  if(x1<0){x0=x1=y0=y1=0}
+  bytes.push(33,249,4,4);word(delay);bytes.push(0,0,44);
+  word(x0);word(y0);word(x1-x0+1);word(y1-y0+1);bytes.push(0,8);
+  let bits=0,used=0,block=[],next=258,prefix=-1;
+  const dict=new Map();
+  function flush(){if(block.length)bytes.push(block.length,...block);block=[]}
+  function emit(code){bits|=code<<used;used+=9;while(used>=8){block.push(bits&255);if(block.length===255)flush();bits>>>=8;used-=8}}
+  emit(256);
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
+   const value=previous[y*w+x];
+   if(prefix<0){prefix=value;continue}
+   const key=prefix*256+value;
+   if(dict.has(key)){prefix=dict.get(key);continue}
+   emit(prefix);prefix=value;
+   if(next<510)dict.set(key,next++);else{emit(256);dict.clear();next=258}
+  }
+  emit(prefix);emit(257);if(used)block.push(bits&255);flush();bytes.push(0)
+ }
+ return {frame,finish(){bytes.push(59);return Uint8Array.from(bytes)}}
+}
+q("#save").onclick=async()=>{
+ const btn=q("#save"),msg=q("#status"),ghost=guide,seconds=duration/rate();
+ const wasPlaying=running;stop();btn.disabled=true;
+ try{
+  const sheet=document.createElement("canvas");sheet.width=1280;sheet.height=960;
+  const ctx=sheet.getContext("2d",{willReadFrequently:true}),writer=gifWriter(sheet.width,sheet.height);
+  const frames=Math.min(220,Math.ceil(seconds*12));
+  for(let i=0;i<=frames;i++){
+   draw(ctx,sheet.width,sheet.height,total*i/frames,ghost);
+   const delay=Math.round(100*seconds*(i+1)/frames)-Math.round(100*seconds*i/frames);
+   writer.frame(ctx.getImageData(0,0,sheet.width,sheet.height).data,i===frames?120:delay);
+   if(i%3===0){msg.textContent="Creating GIF · "+Math.round(i/frames*100)+"%";await new Promise(r=>setTimeout(r,0))}
+  }
+  const url=URL.createObjectURL(new Blob([writer.finish()],{type:"image/gif"}));
+  const a=document.createElement("a");a.href=url;a.download="kolam-studio-hd.gif";document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);msg.textContent="GIF ready · Check your downloads.";
+ }catch(e){msg.textContent="GIF export failed. Please try again.";console.error(e)}
+ finally{btn.disabled=false;if(wasPlaying&&!running)start()}
+};
+</script></html>
