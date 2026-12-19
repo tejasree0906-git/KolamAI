@@ -1,4 +1,4 @@
-# Kolam AI: failures.md update (updated 19 Dec 2026, 17:33 IST)
+# Kolam AI failure log | Updated 20 Dec 2026
 
 [Evidence index and repeatable checks](proof/19Dec2026/README.md) · This log retains the historical numbering beginning at row 13.
 Only real obstructions are listed: what went wrong, the proof, the fix, the result.
@@ -101,3 +101,23 @@ Evidence: [Local studio regression](proof/studio-a010039/README.md). This covers
 ### Open check | K02 strand count
 
 The morning live record in docs/retest_teju.md says one strand for K02. Both local routes and the saved path show three. All three records agree on nine dots. Preserve the observations. Recheck the same k02.png on the final live build, capture a screenshot and revision, then compare paths before claiming live parity. The cause is unknown.
+
+The local `main_integration_01` run on `a610c8b` again reported nine dots and three closed strands for K02. The five live designs did not include K02. The live comparison remains open.
+
+## Integration and recovery | 20 Dec 2026
+
+| # | Stage | What happened | Evidence | Resolution | Result |
+| --- | --- | --- | --- | --- | --- |
+| 40 | Merging the Upload panel | Git stopped at two conflicts in `app/app.py`. | The file uploader and preview blocks in `5223081` overlapped the camera changes in `e5a94bd`. | Retained the camera toggle, file fallback and preview hint in both affected sections. Kept the incoming graph metrics and About privacy text. | Resolved in `a610c8b`. K01 camera recognition and subsequent file upload passed on the first phone. |
+
+### Safety checks and test coverage
+
+The [six manual input checks](bad_input_retest_teju.md) ran on `e95b161`. The app rejected an unreadable PNG, two images with no detected dots and a large image with a loose line end. The blurred and dark examples completed. K01 played after all six attempts in the same session. No matching temporary files remained after the K01 and tiny-image cleanup checks.
+
+The automated test named `test_fake_png_rejected` supplies a valid PNG of a dot grid. It checks pipeline rejection. The manual fake-file check provides the evidence for rejecting text renamed to PNG.
+
+### Follow-up on rows 35 and 36
+
+The [first-phone report](final_retest_teju.md) confirms that the live layout was usable and the downloaded GIF played. All five sampled designs passed. The separate local regression matched dot counts and completed with closed strands on all 25 known designs. These results do not resolve the unseen-photo limitations in rows 28 to 34.
+
+**Pending second device.** Varun will record his phone model, browser, camera capture and recognition, upload recovery, Gallery, stages, controls, GIF playback and five live designs. Record any failures with the design ID and exact symptom before sign-off.
