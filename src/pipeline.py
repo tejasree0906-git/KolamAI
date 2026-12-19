@@ -13,9 +13,9 @@ from trace_path import order_all_roads, build_strands, save_path_data   # NEW 76
 from animate_path import load_path_data, make_animation      # NEW 76
 
 
-def run_pipeline(path, speed=5):   # NEW 149: default speed 5 (was 15), slower animation                            # NEW 77
+def run_pipeline(path, speed=5, *, render_gif=True):   # NEW 149: default speed 5 (was 15), slower animation                            # NEW 77
     """One picture in, results out. Raises ValueError with a friendly sentence when something is wrong.
-    Returns a dictionary: dots picture, skeleton picture, GIF, and the counts."""
+    Set render_gif=False for the browser player. The GIF field is then None."""
     name = os.path.basename(path)                            # NEW 77: for example "upload.png"
     stem = os.path.splitext(name)[0]                         # NEW 77: "upload"
 
@@ -46,11 +46,16 @@ def run_pipeline(path, speed=5):   # NEW 149: default speed 5 (was 15), slower a
     marks = [d["pos"] for n, d in G.nodes(data=True) if n.startswith("J")]   # NEW 80: crossing centres (the data file expects them)
     save_path_data(name, slab.shape, strands, marks)         # NEW 80: writes results/path_<stem>.json
 
-    data = load_path_data(stem)                              # NEW 81: stage 5: animation
-    fig, anim, n_frames = make_animation(data, speed=speed)  # NEW 81
-    gif = os.path.join(RES, "anim_" + stem + ".gif")         # NEW 81
-    anim.save(gif, writer=PillowWriter(fps=25))              # NEW 81
-    plt.close(fig)                                           # NEW 81
+    # The interactive studio draws the saved paths directly in the browser.
+    gif = None
+    if render_gif:
+        data = load_path_data(stem)
+        fig, anim, n_frames = make_animation(data, speed=speed)
+        gif = os.path.join(RES, "anim_" + stem + ".gif")
+        try:
+            anim.save(gif, writer=PillowWriter(fps=25))
+        finally:
+            plt.close(fig)
 
     return {                                                 # NEW 82
         "dots_img": os.path.join(RES, name),                 # NEW 82: picture with red rings
