@@ -1,0 +1,11 @@
+id,expected,found,count_match,strands,closed,gif,message,visual_review
+U01,25,4,False,,,STOPPED,"This picture is too blurry, or it has a stray mark. I found a loose line end, so I cannot trace it safely. Please try a sharper picture.",
+U02,9,0,False,,,STOPPED,I could not find any dots in this picture.,
+U03,13,2,False,,,STOPPED,"This picture is too blurry, or it has a stray mark. I found a loose line end, so I cannot trace it safely. Please try a sharper picture.",
+U04,24,0,False,,,STOPPED,I could not find any dots in this picture.,
+U05,21,21,True,2,True,GENERATED,,
+U06,21,6,False,,,STOPPED,"This picture is too blurry, or it has a stray mark. I found a loose line end, so I cannot trace it safely. Please try a sharper picture.",
+U07,7,0,False,,,STOPPED,I could not find any dots in this picture.,
+U08,9,3,False,,,STOPPED,"This picture is too blurry, or it has a stray mark. I found a loose line end, so I cannot trace it safely. Please try a sharper picture.",
+U09,16,0,False,,,STOPPED,I could not find any dots in this picture.,
+U10,24,17,False,3,True,GENERATED,,
