@@ -136,9 +136,15 @@ with upload:
         st.markdown("""<div class="kicker">01 / 03 &nbsp; · &nbsp; Choose a design</div>
 <div class="studio-title">Trace a kolam</div>
 <div class="intro">Start with a sample or upload a clear, top-down image of dark lines on a light background.</div>""", unsafe_allow_html=True)
-        file = st.file_uploader("Upload your design", type=["png", "jpg", "jpeg"],
-                                key=f"upload_{state.upload_key}", label_visibility="collapsed")
-        sample = by_id.get(state.sample)
+        camera = st.toggle("Use camera", key=f"camera_mode_{state.upload_key}",
+                           help="Turn off to upload a file instead.")
+        if camera:
+            file = st.camera_input("Take a clear photo from straight above",
+                                   key=f"camera_{state.upload_key}")
+        else:
+            file = st.file_uploader("Upload your design", type=["png", "jpg", "jpeg"],
+                                    key=f"upload_{state.upload_key}", label_visibility="collapsed")
+        sample = None if camera and file is None else by_id.get(state.sample)
         raw = file.getvalue() if file is not None else sample.read_bytes() if sample else b""
         name = file.name if file is not None else state.sample
         identity = hashlib.sha256(raw).hexdigest()
@@ -174,6 +180,8 @@ with upload:
                 st.image(img, channels="BGR", caption="Your picture", width=400)
                 if sample:
                     st.button("Return to sample", on_click=choose, args=(state.sample,))
+        elif camera and file is None:
+            st.info("Take a photo to preview it here, or turn off Use camera to upload a file.")
         else:
             st.info("Upload a picture or choose a sample in Gallery.")
     if run and img is not None:
