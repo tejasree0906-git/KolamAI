@@ -2,7 +2,25 @@ import os                                                    # NEW 1
 import sys                                                   # NEW 1
 import cv2                                                   # NEW 2
 import numpy as np                                           # NEW 2
-import streamlit as st                                       # NEW 3
+import streamlit as st 
+
+st.set_page_config(
+    page_title="Kolam AI | Learn the Art of Kolam",
+    page_icon="🌸",
+    layout="wide",
+    initial_sidebar_state="collapsed"
+)                                      # NEW 3
+
+st.markdown("""
+<style>
+    .block-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding-top: 2.5rem;
+        padding-bottom: 3rem;
+    }
+</style>
+""", unsafe_allow_html=True)
 
 APP = os.path.dirname(os.path.abspath(__file__))             # NEW 4: the app folder
 ROOT = os.path.dirname(APP)                                  # NEW 4: the project folder
