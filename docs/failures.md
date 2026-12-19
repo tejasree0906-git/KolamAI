@@ -1,6 +1,6 @@
-# Kolam AI: failures.md update (updated 19 Dec 2026, 12:22 IST)
+# Kolam AI: failures.md update (updated 19 Dec 2026, 17:33 IST)
 
-HOW TO USE: In `docs/failures.md`, REPLACE rows 13 to 19 with the rows below, then ADD rows 20 to 27. Rows 1 to 12 stay as they are (not changed here).
+[Evidence index and repeatable checks](proof/19Dec2026/README.md) · This log retains the historical numbering beginning at row 13.
 Only real obstructions are listed: what went wrong, the proof, the fix, the result.
 
 ## Run history (25 pictures, 500 px wide, speed 40)
@@ -84,4 +84,20 @@ U04 counts 24 white dots, with the coloured centre separate. Original live run: 
 
 **Decision.** Defer Photo Mode. Keep the 25-picture pipeline unchanged. Future work: measure dot scale and lighting per image, test isolated-loop handling and evaluate fixed settings on fresh photos. Keep results separate.
 
-**Evidence.** D:\KolamAI\Evidence_19Dec2026 holds data/unseen/results.csv, the ten inputs, U05 diagnostics, morning reports and photo_test.py. To rerun, copy data/unseen back into the repository and run the archived script from the repo root. Batch results: D:\KolamAI\Evidence_19Dec2026\Experiments\All_10\summary.csv and results/. Single U05 check: D:\KolamAI\Evidence_19Dec2026\Experiments\U05_single.
+**Evidence.** See the [archived experiment tables](proof/19Dec2026/README.md). The original photographs and temporary experiment outputs remain local.
+
+## Rows 35 to 39 | Studio and evidence checks | 19 Dec 2026, 17:33 IST
+
+| # | Picture and stage | What went wrong | Cause (and proof) | Fix | Result |
+| --- | --- | --- | --- | --- | --- |
+| 35 | Studio layout | Header pushed the uploader off screen | Empty CSS first, then a 240 px motif with 52 px vertical padding | Compact K24 brand and two-column workspace | Teju approved the revised direction. Phone checks remain |
+| 36 | Animation download | Original download differed from the player and looked soft | Legacy blue GIF, then a 500 px canvas export | Reuse drawing function at 1280 × 960 with changed rectangles | Synthetic seven-frame GIF decoded with expected timing and pixels. Browser download review pending |
+| 37 | Explore to Stages | Unused GIF delayed the interactive flow | K24 with and without server GIF, 5.512 s vs 0.344 s | Optional server GIF and deferred overlays | Same path data, old default retained |
+| 38 | Valid uploads after update | UI incorrectly suggested a clearer picture | Server log showed TypeError for unexpected render_gif argument on a stale function | Restart, signature check, compatible fallback and accurate internal error | Teju confirmed recovery. 25 Upload and 25 Gallery cases passed |
+| 39 | Test report | Playback CSV showed zero strands | Counter sampled after reset, although drawing assertions ran before it | Count at completion and rerun saved player scripts | 50/50 counts match the application CSV |
+
+Evidence: [Local studio regression](proof/studio-a010039/README.md). This covers the development set and simulated playback. Deployment and phone checks remain open.
+
+### Open check | K02 strand count
+
+The morning live record in docs/retest_teju.md says one strand for K02. Both local routes and the saved path show three. All three records agree on nine dots. Preserve the observations. Recheck the same k02.png on the final live build, capture a screenshot and revision, then compare paths before claiming live parity. The cause is unknown.
