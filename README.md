@@ -8,7 +8,7 @@
 ![OpenCV](https://img.shields.io/badge/OpenCV-classical%20CV-5C3EE8?style=flat-square&logo=opencv&logoColor=white)
 ![NetworkX](https://img.shields.io/badge/NetworkX-graph-2E7D32?style=flat-square)
 ![Streamlit](https://img.shields.io/badge/Streamlit-live%20app-FF4B4B?style=flat-square&logo=streamlit&logoColor=white)
-![Status](https://img.shields.io/badge/status-prototype%20v1-2E7D32?style=flat-square)
+![Status](https://img.shields.io/badge/status-v2--review-2E7D32?style=flat-square)
 
 **[Live app](https://kolam-ai.streamlit.app)** &nbsp;•&nbsp; **[How it works](#-how-it-works)** &nbsp;•&nbsp; **[Results](#-results)** &nbsp;•&nbsp; **[Run it](#-run-it-locally)** &nbsp;•&nbsp; **[Roadmap](#-roadmap)**
 
@@ -16,9 +16,17 @@
 
 <br>
 
+## Review build · 20 December 2026
+
+[Release record and results](docs/release_20Dec2026.md) · [Phone 1](docs/final_retest_teju.md) · [Phone 2](docs/final_retest_varun.md)
+
+Both milestone tags point to 446e017. To reproduce the frozen source, run `git switch --detach v2-review` in a fresh clone. Later documentation edits are separate from the tagged snapshot.
+
+Start with Gallery → K01 or use the optional camera or file upload. Select Explore and compare Original, Dots, Skeleton, Graph and Path. Start drawing to play, pause, step, seek, change speed, replay or download a GIF.
+
 ## 🪔 The idea
 
-A **kolam** is a South Indian line drawing made around a grid of dots. The line never touches the dots. It loops around them and crosses itself, and it is drawn in one smooth movement.
+A **kolam** is a South Indian line drawing made around a grid of dots. The line never touches the dots. It loops around them and crosses itself, and it may form one or several closed strands.
 
 Learning a kolam from a finished picture is hard. You can see *what* it looks like, but not *how the hand moves*.
 
@@ -77,9 +85,9 @@ flowchart LR
 | **Skeleton** | Erases the dots, removes specks and the picture frame, thins the line to 1 pixel | `skimage.morphology.skeletonize` |
 | **Graph** | Cuts tiny tails (15 px or less) and tiny loose pieces (under 50 px). Counts each pixel's neighbours to find crossings (3 or more) and dead ends (1). Glues crossroad pixels that touch into one junction. Two junctions linked by a road of 5 px or less become one. Roads between them become edges | `filter2D`, `dilate`, NetworkX `MultiGraph` |
 | **Path** | At every crossing, pairs the two road ends that point most opposite, so the line goes straight through like a hand. Follows the pairs until the line closes. Saves the points as JSON | dot product of directions |
-| **Animation** | Draws the dots, then the line, step by step. Every dot has the same size. Default speed is 5, slider 2 to 20. Saved as a GIF | Matplotlib `FuncAnimation`, Pillow |
+| **Animation** | Draws the dots, then the line, step by step. Every dot has the same size. The studio plays the trace interactively and offers GIF export. | Browser canvas in the studio, Matplotlib and Pillow for the Python GIF route |
 
-**Two safety locks** stop a bad picture before it draws a wrong animation:
+**Two safety locks** reject some invalid traces before playback:
 
 | Lock | Stops when |
 | --- | --- |
@@ -130,16 +138,22 @@ Every fix came from measuring first (small diagnostic scripts), then changing on
 
 **Checked by eye (finger test, following the animation like a pencil):** k01 to k04, k05, k10, k16, k19, k21, k22 and k24. All pass. The other 14 pictures are not yet checked by eye.
 
-**App tests**
+**Earlier app measurements**
 
 | Test | Result |
 | --- | --- |
 | Public link on 2 phones | worked on both |
 | k05 and k10 on the public link | both under 20 seconds |
 | Longest picture k04 (6835 points) on the laptop | 20.9 seconds (not timed on the cloud) |
-| Bad input (14 Nov): blurry picture, huge picture (4000 px), text file renamed `.png`, blank picture | no crash. Blurry stopped by Lock 1 with a friendly message. These tests were run before fixes 4 to 8 and not repeated since |
+| Bad input (14 Nov): blurry picture, huge picture (4000 px), text file renamed `.png`, blank picture | no crash. Blurry stopped by Lock 1 with a friendly message. These checks predate fixes 4 to 8. See the December repeat below |
 
 <br>
+
+### December verification
+
+Five automated tests passed. On all 25 known designs the integrated pipeline matched dot labels and reported closed strands. A separate AppTest run reproduced the prior strand counts. K02 showed nine dots and three strands on the live desktop repeat. K01 recovered after all six unusual inputs. Both phones passed overall.
+
+On ten unfamiliar photos the original pipeline completed zero. Experimental settings produced two GIFs and zero fully correct reconstructions. [Photo evidence](docs/proof/19Dec2026/README.md)
 
 ## ⚙️ Run it locally
 
@@ -170,7 +184,7 @@ KolamAI/
 │   ├── trace_path.py      straight-through strands
 │   ├── animate_path.py    path to GIF
 │   └── pipeline.py        all stages + the two locks
-├── app/app.py             Streamlit app
+├── app/                   app.py, player.html and style.css
 ├── run_all.py             run all 25 pictures
 ├── *_diag.py              small measuring scripts
 ├── data/                  real/ pictures, labels.csv
@@ -191,7 +205,7 @@ KolamAI/
 - The locks check the result, not the blur itself. A blurry picture that still gives clean even crossings would pass.
 - 100% means every strand closes. It does not prove the path looks right: k10 passed both locks and was still wrong until the eye caught it. Only 11 of 25 pictures were checked by eye.
 - All 25 pictures are hand-drawn on paper and redrawn digitally by ChatGPT. None is a street photo.
-- Every upload is saved under one file name, so two people at the same time could overwrite each other. Fine for a demo.
+- Each run uses a unique temporary filename. The app removes the source and matching output files in a finally block. The cleanup checks did not test simultaneous users or abrupt process termination.
 
 <br>
 
@@ -201,11 +215,11 @@ KolamAI/
 | :---: | --- |
 | ✅ | Dot detection, skeleton, graph |
 | ✅ | Straight-through drawing path |
-| ✅ | Step-by-step animation, equal dots, speed slider (2 to 20) |
+| ✅ | Interactive canvas, speed controls, stepping, seeking and GIF export |
 | ✅ | Streamlit app deployed on Streamlit Community Cloud, tested on 2 phones |
 | ✅ | Two safety locks and bad-input tests |
 | ✅ | 25-picture test set with hand-written labels, 7 failures found and fixed with proof |
-| 🔜 | Test on fresh pictures the settings were not tuned on |
+| 🔜 | Evaluate improvements on a fresh holdout after the ten-photo trial |
 | 🔜 | Check the remaining 14 pictures by eye, and an automatic check that the path looks right |
 | 🔜 | Lock 3: blur score at the start |
 | 🔜 | Tail and speck sizes relative to image size |

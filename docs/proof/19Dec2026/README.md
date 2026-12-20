@@ -1,5 +1,7 @@
 # Kolam AI | Evidence for 19 December 2026
 
+> Historical test record. See the [20 December review](../../release_20Dec2026.md) for the later K02 comparison, recovery checks, phone sign-off and release tags. Original results below retain their test dates.
+
 The studio checks cover [revision a010039](https://github.com/tejasree0906-git/KolamAI/commit/a010039). They measure whether known drawings survived the interface changes. The photo trial answers a separate question about unfamiliar inputs.
 
 | Check | Outcome | Evidence |

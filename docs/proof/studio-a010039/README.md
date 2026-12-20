@@ -1,5 +1,7 @@
 # Kolam AI | Local pre-commit regression
 
+> Historical test record. See the [20 December review](../../release_20Dec2026.md) for the later K02 comparison, recovery checks, phone sign-off and release tags. Original results below retain their test dates.
+
 19 Dec 2026, 16:28 +0530 · teju-ui · pre-commit test, verified against commit a010039
 
 **50 of 50 passed.** The same 25 reference designs were tested through two routes. These results measure regressions on the tuning set.

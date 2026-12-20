@@ -1,5 +1,7 @@
 # Live Application Retest — k14 to k25
 
+> Historical test record. See the [20 December review](release_20Dec2026.md) for the later K02 comparison, recovery checks, phone sign-off and release tags. Original results below retain their test dates.
+
 **Test date:** 19 December 2026  
 **Tester:** Varun  
 **Test type:** Individual live application retest

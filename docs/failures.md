@@ -90,19 +90,19 @@ U04 counts 24 white dots, with the coloured centre separate. Original live run: 
 
 | # | Picture and stage | What went wrong | Cause (and proof) | Fix | Result |
 | --- | --- | --- | --- | --- | --- |
-| 35 | Studio layout | Header pushed the uploader off screen | Empty CSS first, then a 240 px motif with 52 px vertical padding | Compact K24 brand and two-column workspace | Teju approved the revised direction. Phone checks remain |
-| 36 | Animation download | Original download differed from the player and looked soft | Legacy blue GIF, then a 500 px canvas export | Reuse drawing function at 1280 × 960 with changed rectangles | Synthetic seven-frame GIF decoded with expected timing and pixels. Browser download review pending |
+| 35 | Studio layout | Header pushed the uploader off screen | Empty CSS first, then a 240 px motif with 52 px vertical padding | Compact K24 brand and two-column workspace | Teju approved the revised direction. See the mobile follow-up below |
+| 36 | Animation download | Original download differed from the player and looked soft | Legacy blue GIF, then a 500 px canvas export | Reuse drawing function at 1280 × 960 with changed rectangles | Synthetic seven-frame GIF decoded with expected timing and pixels. See first-phone playback below |
 | 37 | Explore to Stages | Unused GIF delayed the interactive flow | K24 with and without server GIF, 5.512 s vs 0.344 s | Optional server GIF and deferred overlays | Same path data, old default retained |
 | 38 | Valid uploads after update | UI incorrectly suggested a clearer picture | Server log showed TypeError for unexpected render_gif argument on a stale function | Restart, signature check, compatible fallback and accurate internal error | Teju confirmed recovery. 25 Upload and 25 Gallery cases passed |
 | 39 | Test report | Playback CSV showed zero strands | Counter sampled after reset, although drawing assertions ran before it | Count at completion and rerun saved player scripts | 50/50 counts match the application CSV |
 
-Evidence: [Local studio regression](proof/studio-a010039/README.md). This covers the development set and simulated playback. Deployment and phone checks remain open.
+Evidence: [Local studio regression](proof/studio-a010039/README.md). This covers the development set and simulated playback. Deployment and phone checks followed on the integrated build.
 
-### Open check | K02 strand count
+### Earlier K02 observations | 19 December
 
-The morning live record in docs/retest_teju.md says one strand for K02. Both local routes and the saved path show three. All three records agree on nine dots. Preserve the observations. Recheck the same k02.png on the final live build, capture a screenshot and revision, then compare paths before claiming live parity. The cause is unknown.
+The morning live record in docs/retest_teju.md says one strand for K02. Both local routes and the saved path show three. All three records agree on nine dots. Preserve the observations. See row 41 for the live repeat. The cause is unknown.
 
-The local `main_integration_01` run on `a610c8b` again reported nine dots and three closed strands for K02. The five live designs did not include K02. The live comparison remains open.
+The local `main_integration_01` run on `a610c8b` again reported nine dots and three closed strands for K02. The five live designs did not include K02. The separate desktop comparison followed on 20 December.
 
 ## Integration and recovery | 20 Dec 2026
 
@@ -120,4 +120,38 @@ The automated test named `test_fake_png_rejected` supplies a valid PNG of a dot 
 
 The [first-phone report](final_retest_teju.md) confirms that the live layout was usable and the downloaded GIF played. All five sampled designs passed. The separate local regression matched dot counts and completed with closed strands on all 25 known designs. These results do not resolve the unseen-photo limitations in rows 28 to 34.
 
-**Pending second device.** Varun will record his phone model, browser, camera capture and recognition, upload recovery, Gallery, stages, controls, GIF playback and five live designs. Record any failures with the design ID and exact symptom before sign-off.
+The [second phone](final_retest_varun.md) passed without a reported blocker. Teju confirmed the overall result. Detailed device observations remain unavailable.
+
+## 20 December follow-up
+
+| # | Symptom | Investigation | Disposition |
+|---|---|---|---|
+| 41 | K02 strand counts disagreed across earlier reports | Live Gallery and local upload now both returned three. | No change. Cause unknown. Keep the original one-strand record. |
+| 42 | Local verification initially failed before collecting results | File permissions prevented pytest from returning to its directory. AppTest resolved a relative path beside the harness and its session wrapper lacked filtered_state. | Reran from the checkout with access, used an absolute app path and read output through the session key. Five tests passed and 37 observations were logged across 25 designs, six inputs and six recoveries. These were test setup issues. |
+
+### K02 investigation
+
+The 19 December live upload note recorded nine dots and one strand. Both earlier local routes and the saved path reported three strands. On 20 December the live desktop test selected **Gallery → Use K02 → Explore → Path**. The app showed **9 dots, 16 nodes, 32 edges, 16 junctions, 0 endpoints and 3 strands**. The local simulated upload also returned 9 and 3.
+
+The current observations agree. The earlier discrepancy did not recur. Its cause remains unknown. The live page did not expose a Git SHA. The Path screenshot is in the chat. The local stage files are separate evidence. If this recurs, retain the exact input, route, timestamp, displayed counts and trace before changing the algorithm.
+
+### Recovery on the frozen source
+
+Streamlit AppTest supplied file bytes through a simulated uploader. Each case was followed by K01 in the same session. The app returned nine dots and one strand for K01 six times. No matching studio temporary files remained in uploads or results at the final inspection.
+
+| Input | Observed response | K01 afterward |
+|---|---|---|
+| blurry.png | Accepted, 9 dots and 3 strands | 9 dots, 1 strand |
+| fake.png | Could not decode the renamed text file | 9 dots, 1 strand |
+| huge.jpg | Stopped at a loose line end | 9 dots, 1 strand |
+| no_dots.png | No dots found | 9 dots, 1 strand |
+| tiny.png | No dots found | 9 dots, 1 strand |
+| very_dark.png | Accepted, 9 dots and 3 strands | 9 dots, 1 strand |
+
+Four inputs stopped safely. Two completed. Acceptance does not establish visual accuracy. The large image stopped because of its graph, not a file-size rule. This automated repeat covers processing and recovery. The earlier manual run on e95b161 also checked playback. The automated test named test_fake_png_rejected uses a valid dot-grid PNG, so the renamed text case adds distinct decoder coverage.
+
+## Release disposition
+
+**Feature freeze approved on 20 December 2026.** Teju confirmed that Varun’s second phone passed without blocking issues and that both teammates approved the build. The team published [day1-done](https://github.com/tejasree0906-git/KolamAI/tree/day1-done) and [v2-review](https://github.com/tejasree0906-git/KolamAI/tree/v2-review). Both resolved to [446e017](https://github.com/tejasree0906-git/KolamAI/commit/446e017d89c859a4d2b0c9983270a61fe8b46ebc), matching main at publication. The earlier recovery tag safety-before-day2 remains at 48b4849. The freeze is a team agreement. Branch protection was unchanged.
+
+The photo failures in rows 28–34 remain unresolved. [Full release evidence](release_20Dec2026.md)

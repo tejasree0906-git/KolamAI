@@ -1,5 +1,7 @@
 # Kolam AI — Bad Input and Recovery Testing
 
+> Historical test record. See the [20 December review](release_20Dec2026.md) for the later K02 comparison, recovery checks, phone sign-off and release tags. Original results below retain their test dates.
+
 ## 1. Test Information
 
 - Tester: Tejasree

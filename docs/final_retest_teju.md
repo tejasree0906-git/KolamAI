@@ -1,6 +1,6 @@
 # Kolam AI — Final integration and mobile test report
 
-**First phone passed. Second phone pending.** Tejasree E completed the checks below against the [live application](https://kolam-ai.streamlit.app). The integrated source revision on `main` was [a610c8b](https://github.com/tejasree0906-git/KolamAI/commit/a610c8b4419f24567e792accbbec77f131abc65a).
+**First phone passed. [Second phone passed](final_retest_varun.md).** Tejasree E completed the checks below against the [live application](https://kolam-ai.streamlit.app). The integrated source revision on `main` was [a610c8b](https://github.com/tejasree0906-git/KolamAI/commit/a610c8b4419f24567e792accbbec77f131abc65a).
 
 ## Integration and local regression
 
@@ -45,6 +45,8 @@ The [six bad-input tests](bad_input_retest_teju.md) passed on `e95b161`. K01 wor
 
 The K01 camera result covers one capture. Lighting, blur and perspective can affect other photos. Independent checks of graph counts and path lengths remain outstanding.
 
-## Pending sign-off
+## Joint sign-off
 
-Varun still needs to test the live app on a second phone. Record the device, browser, camera recognition, file upload, Gallery, playback, GIF download and any failures before milestone sign-off.
+**Feature freeze approved on 20 December 2026.** Teju confirmed that Varun’s second phone passed without blocking issues and that both teammates approved the build. The team published [day1-done](https://github.com/tejasree0906-git/KolamAI/tree/day1-done) and [v2-review](https://github.com/tejasree0906-git/KolamAI/tree/v2-review). Both resolved to [446e017](https://github.com/tejasree0906-git/KolamAI/commit/446e017d89c859a4d2b0c9983270a61fe8b46ebc), matching main at publication. The earlier recovery tag safety-before-day2 remains at 48b4849. The freeze is a team agreement. Branch protection was unchanged.
+
+[Final checks and recovery results](release_20Dec2026.md)
